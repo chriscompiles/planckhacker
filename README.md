@@ -12,4 +12,4 @@ It's a toy model: the physics is simplified from real fine-tuning arguments, and
 
 ## Tech
 
-One self-contained `index.html` (plain JavaScript and canvas, no build step), hosted on Cloudflare Pages.
+One self-contained `public/index.html` (plain JavaScript and canvas, no build step), served as static assets by Cloudflare Workers (see `wrangler.jsonc`).

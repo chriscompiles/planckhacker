@@ -1,0 +1,8 @@
+{
+  // Planck Hacker: a static site served by Cloudflare Workers (assets only, no code)
+  "name": "planckhacker",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public"
+  }
+}
