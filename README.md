@@ -10,6 +10,10 @@ There are 14 endings to find, from Home Sweet Home to Black Hole City and Neutro
 
 It's a toy model: the physics is simplified from real fine-tuning arguments, and some of the what-ifs are still debated by cosmologists.
 
+## Christmas edition
+
+From 1 December to 5 January (by the player's own clock) the game dresses up: every scale gets festive art in both graphics modes, the endings become an advent calendar, and universes are judged naughty or nice. The physics doesn't change. Players can turn it off with the XMAS button on the title screen. Add `?xmas` to the URL to force it on at any time of year, or `?xmas=0` to force it off.
+
 ## Tech
 
 One self-contained `public/index.html` (plain JavaScript and canvas, no build step), served as static assets by Cloudflare Workers (see `wrangler.jsonc`).

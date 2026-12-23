@@ -37,8 +37,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offs
  #keys{display:block!important}
 }
 </style>
+<script>
+/* Christmas edition: on by itself from 1 Dec to 5 Jan. ?xmas forces it on, ?xmas=0 forces it off. */
+{const d=new Date(),q=new URLSearchParams(location.search).get('xmas');let off=false;try{off=localStorage.getItem('planck-xmas')==='0'}catch(e){}
+window.XSEASON=q!==null?q!=='0':d.getMonth()===11||(d.getMonth()===0&&d.getDate()<6);
+if(XSEASON&&(q!==null||!off))document.documentElement.classList.add('xmas')}
+</script>
 </head>
 <body>
+<canvas id="snow" aria-hidden="true"></canvas>
 <div id="app">
 
 <style>
@@ -83,7 +90,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offs
 </style>
 <div id="stage">
   <canvas id="cv" width="320" height="320" aria-label="Zoomable pixel-art view of the universe"></canvas>
-  <div id="title"><h1>PLANCK<br>HACKER</h1><p>HACK THE UNIVERSE</p></div>
+  <div id="title"><h1>PLANCK<br>HACKER</h1><p id="tag">HACK THE UNIVERSE</p></div>
   <div id="editor" hidden><div id="regs"></div></div>
 </div>
 
@@ -129,6 +136,30 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offs
 </section>
 
 </div>
+
+<style>
+/* Christmas edition */
+#snow{display:none}
+.xmas{--bg:#0a1230;--pan:#0f4030;--r:#ff3355;--g:#5cf08a}
+.xmas #snow{display:block;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;z-index:0}
+.xmas #app{position:relative;z-index:1}
+.xmas #logo,.xmas #title h1,.xmas #box{position:relative}
+.xmas #logo::before,.xmas #title h1::before{content:'';position:absolute;left:-.75em;top:-.95em;width:1.9em;height:1.3em;background:var(--hat) center/contain no-repeat;image-rendering:pixelated;transform:rotate(-14deg)}
+.xmas #stage{border:6px solid var(--ink);border-image:repeating-linear-gradient(45deg,#e8173f 0 9px,#FFF1E8 9px 18px) 6;box-shadow:0 0 0 4px #000,8px 8px 0 4px #0b5a38}
+.xmas #box::before{content:'';position:absolute;left:-4px;right:-4px;top:-10px;height:16px;background:var(--cap) 0 0/128px 16px repeat-x;image-rendering:pixelated;pointer-events:none}
+.xmas #box{padding-top:16px}
+.xmas #bx small{color:#cfe3d6}
+.xmas #keys{color:#9cc4ae!important}
+.xmas .grid div{border-color:#3f7a62;color:#9cc4ae}
+.xmas .grid div.got{border-color:var(--g);color:var(--ink)}
+.xmas .grid div.got.good{border-color:var(--y);color:var(--y)}
+.xmas .bit{border-radius:50%;border-color:#3f6a58;color:#8fb8a4}
+.xmas .bit.on{color:#000;border-color:var(--ink);background:#ff4d63;box-shadow:0 0 12px #ff4d63}
+.xmas .reg:nth-child(3n+2) .bit.on{background:#3fe07a;box-shadow:0 0 12px #3fe07a}
+.xmas .reg:nth-child(3n) .bit.on{background:#ffd23c;box-shadow:0 0 12px #ffd23c}
+.xmas #zoom{background:repeating-linear-gradient(115deg,#e8173f 0 8px,#FFF1E8 8px 16px)}
+.xmas #btns button.go{background:#d4143a;box-shadow:0 4px 0 #6a0a24}
+</style>
 
 <script>
 {
@@ -290,7 +321,7 @@ function atom(t,w){
   if(st==='ok'&&w.elem!=='H'){const ang=t*.4;for(let i=0;i<150;i++){const d=(Math.random()<.5?-1:1)*(10+Math.random()*28),sp=(Math.random()-.5)*14*(1-Math.abs(d)/45);const x=d*Math.cos(ang)-sp*Math.sin(ang),y=d*Math.sin(ang)+sp*Math.cos(ang);px(80+x,80+y,Math.abs(d)<26?14:2)}}
   disc(80,80,1,(t*3|0)%2?8:14);
 }
-function ball(x,y,r,p,w){const k=w.elem==='n'?6:p?8:6;disc(x,y,r,k);disc(x-r/3,y-r/3,Math.max(1,r/4),k==8?14:7)}
+function ball(x,y,r,p,w){if(XM)return xball(x,y,r,p,w);const k=w.elem==='n'?6:p?8:6;disc(x,y,r,k);disc(x-r/3,y-r/3,Math.max(1,r/4),k==8?14:7)}
 function nucFocal(t,w){if(w.elem==='H')return[80,80];if(w.elem==='He')return[74,74];return[89,80]}
 function nuc(t,w){
   bg(0);HAZE.forEach((p,i)=>{if(i%4==0)px(p[0],p[1],(t*3+i|0)%9?1:13)});
@@ -314,7 +345,7 @@ function des(t){
 }
 function plk(t){
   bg(0);for(let y=0;y<160;y+=16)for(let x=0;x<160;x+=4)px(x,y,1);for(let x=0;x<160;x+=16)for(let y=0;y<160;y+=4)px(x,y,1);
-  for(let i=0;i<46;i++){const per=1.2+hsh(i)*2.2,q=t/per+hsh(i+50),cy=Math.floor(q),ph=q-cy,x=hsh(i*7+cy*13.1)*160,y=hsh(i*3+cy*7.7)*160,r=(3+hsh(i+cy)*12)*Math.sin(ph*Math.PI),k=[1,2,13,12,14,1][(i+cy)%6];
+  for(let i=0;i<46;i++){const per=1.2+hsh(i)*2.2,q=t/per+hsh(i+50),cy=Math.floor(q),ph=q-cy,x=hsh(i*7+cy*13.1)*160,y=hsh(i*3+cy*7.7)*160,r=(3+hsh(i+cy)*12)*Math.sin(ph*Math.PI),k=(XM?[8,3,10,6,11,2]:[1,2,13,12,14,1])[(i+cy)%6];
     if(r<3)disc(x,y,r,k);else ring(x,y,r,k)}
 }
 
@@ -509,7 +540,7 @@ function ATM16(t,w){
   add(()=>hglow(80,80,5,[255,120,120],.9));hdisc(80,80,1.2,'#fff');
 }
 const PRO16=['#ffc0b8','#e8403a','#4a0808'],NEU16=['#eef4ff','#8aa0c8','#202a44'];
-function ball16(x,y,r,p,w){hsph(x,y,r,w.elem==='n'?NEU16:p?PRO16:NEU16)}
+function ball16(x,y,r,p,w){if(XM)return xball(x,y,r,p,w);hsph(x,y,r,w.elem==='n'?NEU16:p?PRO16:NEU16)}
 function NUC16(t,w){
   const bgG=G.createRadialGradient(80,80,5,80,80,110);bgG.addColorStop(0,'#2a0e1e');bgG.addColorStop(1,'#04030a');G.fillStyle=bgG;G.fillRect(0,0,160,160);
   add(()=>hglow(80,80,45,[255,90,70],.3));
@@ -538,7 +569,7 @@ const BUB16=[[80,100,255],[255,80,160],[160,110,255],[80,210,255],[255,140,220]]
 function PLK16(t){
   const bgG=G.createRadialGradient(80,80,5,80,80,115);bgG.addColorStop(0,'#120a2a');bgG.addColorStop(1,'#020108');G.fillStyle=bgG;G.fillRect(0,0,160,160);
   G.strokeStyle='rgba(90,90,200,.18)';G.lineWidth=.5;G.beginPath();for(let v=0;v<=160;v+=16){G.moveTo(v,0);G.lineTo(v,160);G.moveTo(0,v);G.lineTo(160,v)}G.stroke();
-  for(let i=0;i<46;i++){const per=1.2+hsh(i)*2.2,q=t/per+hsh(i+50),cy=Math.floor(q),ph=q-cy,x=hsh(i*7+cy*13.1)*160,y=hsh(i*3+cy*7.7)*160,r=(3+hsh(i+cy)*12)*Math.sin(ph*Math.PI),c=BUB16[(i+cy)%5],a=Math.sin(ph*Math.PI);
+  for(let i=0;i<46;i++){const per=1.2+hsh(i)*2.2,q=t/per+hsh(i+50),cy=Math.floor(q),ph=q-cy,x=hsh(i*7+cy*13.1)*160,y=hsh(i*3+cy*7.7)*160,r=(3+hsh(i+cy)*12)*Math.sin(ph*Math.PI),c=(XM?XBUB:BUB16)[(i+cy)%5],a=Math.sin(ph*Math.PI);
     add(()=>hglow(x,y,r+3,c,.25*a));hring(x,y,r,rgba(c,.85*a),.9)}
 }
 
@@ -556,6 +587,196 @@ const SC=[
  {e:-26,n:'THE DESERT',d:des,h:DES16,fo:()=>[80,80],f:'Unexplored. Our best colliders can\'t see below about 10⁻¹⁹ m. From a quark down to the Planck length is 17 powers of ten — the same jump as from you to the nearest stars.'},
  {e:-35,n:'PLANCK LENGTH',d:plk,h:PLK16,fo:()=>[80,80],f:'1.6 × 10⁻³⁵ m. Here quantum physics and gravity collide, and space itself may froth. In this game, it\'s where the universe keeps its source code.'}
 ];
+
+/* ================= CHRISTMAS EDITION =================
+   Festive versions of every scene, for both renderers. XM is the on/off switch (season logic is in <head>).
+   Nothing here changes the physics: Santa only visits universes that can hold life. */
+let XM=document.documentElement.classList.contains('xmas'),XB=-99;
+const hi=()=>STY===16;
+const XC={k:[0,'#0d0b1e'],w:[7,'#ffffff'],s:[6,'#b4c6ee'],r:[8,'#e8283c'],R:[2,'#7a1428'],g:[11,'#3fc25e'],G:[3,'#1c6b3a'],y:[10,'#ffd84a'],o:[9,'#ff9a30'],b:[4,'#a8683c'],B:[5,'#4a2a18'],c:[12,'#4aa8ff'],p:[15,'#f2c39a'],n:[1,'#1d2b63'],m:[13,'#8088b8']};
+const LK=['r','g','y','c'],LG=[[255,60,70],[70,230,110],[255,210,80],[80,170,255]],LDIM=[2,3,4,1];
+/* dual-mode primitives: same call draws in either renderer */
+function Q(x,y,w,h,c){if(hi()){G.fillStyle=XC[c][1];G.fillRect(x,y,w,h)}else R(x,y,w,h,XC[c][0])}
+function D(x,y,r,c){hi()?hdisc(x,y,r,XC[c][1]):disc(x,y,r,XC[c][0])}
+function bar(x,y,w,h,r,c){hi()?rr(x,y,w,h,r,XC[c][1]):R(x,y,w,h,XC[c][0])}
+function ln(x0,y0,x1,y1,c,w=.8){if(hi()){G.strokeStyle=XC[c][1];G.lineWidth=w;G.beginPath();G.moveTo(x0,y0);G.lineTo(x1,y1);G.stroke()}else line(x0,y0,x1,y1,XC[c][0])}
+function shape(b,c,x0,y0,x1,y1){const k=hi()?G:C;k.beginPath();b(k);k.closePath();if(hi()){k.fillStyle=XC[c]?XC[c][1]:c;k.fill();return}
+  k.fillStyle=PAL[XC[c]?XC[c][0]:8];for(let y=y0|0;y<=y1;y++)for(let x=x0|0;x<=x1;x++)if(k.isPointInPath(x+.5,y+.5))k.fillRect(x,y,1,1)}
+function spr(x,y,rows,s,flip,hide){const W=rows[0].length;rows.forEach((row,j)=>{for(let i=0;i<W;i++){const c=row[i];if(c==='.')continue;const X=x+(flip?W-1-i:i)*s,Y=y+j*s;if(hide&&hide(X,Y))continue;Q(X,Y,s,s,c)}})}
+function lite(x,y,i,t,r=1.1,dim=1){const on=Math.sin(t*2.6+i*2.1)>-.4,k=i&3;if(!on&&!dim)return;
+  if(hi()){if(on)add(()=>hglow(x,y,r*4.5,LG[k],.65));hdisc(x,y,r,on?XC[LK[k]][1]:rgba(LG[k].map(v=>v*.4),1));if(on&&r>.9)dot(x-r*.5,y-r*.5,'#fff')}
+  else{const c=on?XC[LK[k]][0]:LDIM[k];r>=1?R(x-.5,y-.5,2,2,c):px(x,y,c)}}
+function flake(x,y,r,rot,c,c8){for(let i=0;i<6;i++){const a=rot+i*1.0472,ca=Math.cos(a),sa=Math.sin(a),seg=(x0,y0,x1,y1)=>{if(hi()){G.strokeStyle=c;G.lineWidth=Math.max(.5,r/28);G.beginPath();G.moveTo(x0,y0);G.lineTo(x1,y1);G.stroke()}else line(x0,y0,x1,y1,c8)};
+  seg(x,y,x+ca*r,y+sa*r);if(r>4)[.45,.72].forEach(f=>[-1,1].forEach(d=>{const b=a+d*.9,l=r*.27;seg(x+ca*r*f,y+sa*r*f,x+ca*r*f+Math.cos(b)*l,y+sa*r*f+Math.sin(b)*l)}))}}
+function xsnow(t,n,sp=1){for(let i=0;i<n;i++){const x=((hsh(i)*180+t*(2+hsh(i+31)*4)+Math.sin(t*.8+i)*4)%160+160)%160,y=(hsh(i+99)*160+t*sp*(10+hsh(i+7)*16))%160;hi()?dot(x,y,'rgba(255,255,255,.9)',i%4?.5:1):px(x,y,i%4?7:6)}}
+/* d=-1 flops the other way */
+function hat(x,y,w,h,t,d=1){const s=Math.sin(t*2)*w*.06,q=o=>x+d*o*w,tx=q(1.45),ty=y-h*.2+s;
+  const f=k=>{k.moveTo(q(-1),y);k.quadraticCurveTo(q(-.75),y-h*1.15,q(.3),y-h);k.quadraticCurveTo(q(1.3),y-h*.95,tx,ty);k.quadraticCurveTo(q(.95),y-h*.5,q(1),y)};
+  shape(f,'r',x-w*1.5,y-h*1.2,x+w*1.5,y);
+  if(hi()&&w>10){const g=G.createLinearGradient(x-w,0,x+w,0);g.addColorStop(0,'rgba(255,120,110,.55)');g.addColorStop(.45,'rgba(255,120,110,0)');g.addColorStop(1,'rgba(70,0,30,.6)');G.fillStyle=g;G.fill()}
+  const bh=Math.max(2.4,w*.36);bar(x-w*1.12,y-bh*.55,w*2.24,bh,bh/2,'w');if(w>10)bar(x-w,y+bh*.2,w*2,bh*.22,1,'s');D(tx,ty,Math.max(1.5,w*.23),'w')}
+function bow(x,y,s){[-1,1].forEach(d=>{shape(k=>{k.moveTo(x,y);k.lineTo(x+d*s*.6,y+s*1.5);k.lineTo(x+d*s*1.1,y+s*1.25)},'R',x-s*1.2,y,x+s*1.2,y+s*1.6);
+  shape(k=>{k.moveTo(x,y);k.lineTo(x+d*s*1.35,y-s*.75);k.lineTo(x+d*s*1.35,y+s*.65)},'r',x-s*1.4,y-s,x+s*1.4,y+s)});D(x,y,s*.33,'R')}
+function gift(x,y,w,h,c,rb){Q(x,y-h,w,h,c);Q(x+w/2-.75,y-h,1.5,h,rb);Q(x,y-h*.62,w,1,rb);Q(x+w/2-2.25,y-h-1.5,1.5,1.5,rb);Q(x+w/2+.75,y-h-1.5,1.5,1.5,rb)}
+const DEER=['.b.b.....','..bb.....','.bbb.....','rbbb....w','..bbbbbb.','..bbbbbb.','..b.b.b.b','.b..b..b.'];
+const SANTA=['....rrw.....','...rrrr.....','...wwww.bb..','...ppp.bbbb.','..wwww.bbbb.','y.rrrrbbbbb.','rrrrrrrrrrr.','.rrrrrrrrrr.','.y..y...y...','yyyyyyyyyyyy'];
+/* Santa, sleigh and two reindeer, centred on x,y. dir -1 = flying left */
+function sleigh(x,y,dir,s,t,hide){const f=dir>0,W=36*s,X=o=>f?x+W/2-o*s:x-W/2+o*s,at=(o,w)=>f?X(o+w):X(o);
+  for(let o=7;o<25;o++){const a=X(o),b=y+4*s;if(!(hide&&hide(a,b)))Q(a,b,s,s*.5,'y')}
+  spr(at(0,9),y-1*s+Math.sin(t*7)*s,DEER,s,f,hide);spr(at(11,9),y-1*s+Math.sin(t*7+2)*s,DEER,s,f,hide);spr(at(24,12),y-3*s,SANTA,s,f,hide);
+  const nx=X(.5),ny=y+2.5*s+Math.sin(t*7)*s;if(hi()&&!(hide&&hide(nx,ny)))add(()=>hglow(nx,ny,5*s,[255,50,50],.8))}
+
+function xuni(t,w){(hi()?U16:uni)(t,w);if(w.cosmos!=='ok'&&w.cosmos!=='bh')return;
+  WEB.forEach((p,i)=>{if(i%11==0)lite(p[0],p[1],i/11|0,t,.7,0)});NODES.forEach((n,i)=>lite(n[0],n[1],i,t,1.6,0))}
+function xgal(t,w){const h=hi();(h?GAL16:gal)(t,w);if(w.cosmos!=='ok'||w.stars!=='ok')return;
+  /* peppermint swirl: one arm red, one arm white */
+  const rot=t*.04;for(let i=0;i<1100;i++){const g=GAL[i],x=80+g[0]*Math.cos(g[1]+rot),y=80+g[0]*Math.sin(g[1]+rot)*.7,red=i%2;h?dot(x,y,red?'#ff4a58':'#ffffff',i%5?.5:1):px(x,y,red?8:7);if(i%37==0)lite(x,y,i%2?1:2,t,.8)}
+  star(80,80,9,t)}
+function star(x,y,r,t){if(hi())add(()=>hglow(x,y,r*2.2,[255,210,90],.75+.2*Math.sin(t*3)));
+  shape(k=>{for(let i=0;i<10;i++){const a=-1.5708+i*.62832,q=i%2?r*.42:r;k.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}},'y',x-r,y-r,x+r,y+r);D(x-r*.12,y-r*.1,Math.max(.6,r*.2),'w')}
+function xsol(t,w){(hi()?SOL16:sol)(t,w);if(w.stars==='none')return;const ty=w.D<3?.08:.55;
+  if(w.D===3)[52,73].forEach((r,j)=>{const n=j?30:22;for(let i=0;i<n;i++){const a=i/n*6.2832+j*.1;lite(80+Math.cos(a)*r,80+Math.sin(a)*r*ty,i,t,.7)}});
+  if(w.stars==='ok')star(80,80,10,t);
+  /* planets as baubles: gold cap and loop */
+  PLR.forEach((R0,i)=>{if(w.planet==='none'&&i<4)return;const r0=orbitR(R0,i,t,w),a=t*(3.1/Math.sqrt(R0))+i,x=80+r0*Math.cos(a),y=80+r0*Math.sin(a)*ty,r=hi()?PLS[i]*1.2+.6:PLS[i];
+    Q(x-r*.3,y-r-1,Math.max(1,r*.6),1.4,'y');if(hi()&&i>3)hring(x,y-r-2,1,'#ffd84a',.6)});
+  /* Comet */
+  const q=(t%16)/16,cx=190-q*230,cy=8+q*34;for(let k=0;k<26;k++){const f=k/26;hi()?dot(cx+k*.95,cy-k*.16+(hsh(k+(t*12|0))-.5)*k*.18,`rgba(200,230,255,${.9*(1-f)})`,k%3?.5:1):(k%2&&px(cx+k,cy-k*.16,f<.4?7:13))}
+  if(hi())add(()=>hglow(cx,cy,6,[255,60,60],.8));D(cx,cy,1.3,'r')}
+function xear(t,w){const h=hi();const flat=w.planet==='flat',a=t*.55,fr=Math.sin(a)>0;
+  (h?EAR16:earth)(t,w);if(!w.life)return;
+  const rE=h?52:48;if(!flat)hat(80,h?39:42,h?26:22,h?31:27,t);
+  const pos=q=>[80+60*Math.cos(q),84+17*Math.sin(q)],hid=(X,Y)=>!fr&&Math.hypot(X-80,Y-80)<rE+.5;
+  for(let k=1;k<26;k++){const q=a-.24-k*.045,[x,y]=pos(q);if(Math.sin(q)<=0&&Math.hypot(x-80,y-80)<rE+.5)continue;const j=(hsh(k*3+(t*8|0))-.5)*4;h?dot(x,y+j,k%2?'#ffe98a':'#ffffff',k%3?.5:1):px(x,y+j,k%2?10:7)}
+  const[x,y]=pos(a);sleigh(x,y-4,fr?-1:1,h?.75:1,t,hid)}
+const TREEH=y=>{const u=(y-62)/51*4,k=Math.min(3,u|0),l=u-k;return[1.5+k*3+l*(6+k),k,l]};
+function xtree(x,t){const h=hi(),s=h?.5:1;Q(x-2.5,112,5,6.5,'B');
+  for(let y=62;y<113;y+=s){const[hw,k,l]=TREEH(y),j=(hsh(y*2)-.5)*1.2,a=hw+j;
+    if(h){const g=G.createLinearGradient(x-a,0,x+a,0);g.addColorStop(0,'#58b866');g.addColorStop(.4,'#2a8048');g.addColorStop(1,'#0e3a26');G.fillStyle=g;G.fillRect(x-a,y,a*2,s)}
+    else{R(x-a,y,a*2,1,3);px(x-a*.6+(y%3),y,11)}
+    if(l>.86){Q(x-a,y,a*.42,s,'w');Q(x+a*.62,y,a*.38,s,'s')}}
+  let n=0;for(let k=0;k<4;k++){const y0=62+51/4*(k+.52),hw=TREEH(y0)[0];for(let f=-1;f<=1;f+=h?.04:.09){const gx=x+f*hw*.95,gy=y0+3.2*(1-f*f)+f*1.4;Q(gx,gy,h?.8:1,h?.8:1,'y')}
+    for(let i=0;i<=k+1;i++){const f=(i+.5)/(k+2)*2-1;lite(x+f*hw*1.05,y0+5+f*1.2,n++,t,1.2)}}
+  star(x,60,5,t)}
+function xhum(t,w){const h=hi(),dead=!w.life;
+  if(dead){(h?HUM16:hum)(t,w);if(w.planet==='none')return;
+    /* no life, no Santa. Coal and one hopeful little tree need carbon; worlds without it just get a lost bauble */
+    if(w.elem!=='ok'){D(112,126,4,'r');Q(108.4,125,7.2,1,'w');Q(110.8,120.6,2.4,2,'y');D(110.6,124,.8,'w')}
+    else if(w.planet!=='molten'){for(let i=0;i<9;i++){const x=hsh(i)*160,y=124+hsh(i+9)*30,r=2+hsh(i+3)*4;if(h)hsph(x,y,r,['#5a5a6e','#1c1a28','#05040a']);else{disc(x,y,r,0);px(x-r/3,y-r/3,6)}}
+      const x=112,b=122;ln(x,b,x+2,b-24,'b',1.3);[[6,-8],[11,7],[15,-6],[19,5]].forEach(q=>ln(x+q[0]/12,b-q[0],x+q[0]/12+q[1],b-q[0]-3,'b',.9));ln(x+2,b-24,x+8,b-21,'b',.9);ln(x+8,b-21,x+8,b-18,'y',.5);D(x+8,b-16,2.2,'r');Q(x-3,b-1,7,2,'B')}
+    return}
+  if(h){G.fillStyle=vgrad(0,118,['#050820','#14205a','#5a5ca4']);G.fillRect(0,0,160,120);STARS2.forEach((s,i)=>s[1]<95&&dot(s[0],s[1],`rgba(255,255,255,${s[2]*(.6+.4*Math.sin(t*2+i))})`,s[2]>.9?1:.5));
+    add(()=>hglow(124,30,36,[190,210,255],.55));hsph(124,30,12,['#ffffff','#eceef8','#aeb8d4'],-.2,-.2);[[120,27,2.4],[128,34,3],[126,24,1.4]].forEach(q=>hdisc(q[0],q[1],q[2],'rgba(150,160,195,.45)'))}
+  else{bg(1);STARS.forEach(s=>s[1]<95&&px(s[0],s[1],s[2]));disc(124,30,12,7);disc(120,27,2,6);disc(128,34,2,6);px(126,24,6)}
+  sleigh((t*12+60)%240-40,28+Math.sin(t*1.4)*3,1,h?.75:1,t);
+  if(h){hill(100,8,.05,1,'#6a7cbc');hill(112,6,.08,4,'#a4b8e8')}
+  else for(let x=0;x<160;x++){const f=(a,q,p)=>a*(Math.sin(x*q+p)*.6+Math.sin(x*q*2.3+p*1.7)*.4);const a=100-f(8,.05,1),b=112-f(6,.08,4);R(x,a,1,120-a,13);R(x,b,1,120-b,6)}
+  /* cabin */
+  Q(61,103,14,10,'b');Q(61,106,14,.6,'B');Q(61,109,14,.6,'B');for(let j=0;j<7;j+=.5)Q(68-2-j*1.1,97+j,4+j*2.2,1,'w');Q(71,94,2.5,5,'B');Q(64,105,3,3,'y');Q(70,106,3,7,'R');if(h)add(()=>hglow(65.5,106.5,9,[255,190,80],.6));
+  for(let i=0;i<4;i++){const q=(t*.25+i/4)%1;h?hdisc(72+Math.sin(q*6)*2+q*5,93-q*20,1+q*2.4,`rgba(220,225,245,${.5*(1-q)})`):px(72+Math.sin(q*6)*2+q*5,93-q*20,6)}
+  if(h){G.fillStyle=vgrad(116,160,['#ffffff','#9db2e6']);G.fillRect(0,117,160,43);for(let i=0;i<40;i++)dot(hsh(i)*160,121+hsh(i+5)*38,Math.sin(t*3+i)>.3?'#ffffff':'#8ea6de',1)}
+  else{R(0,118,160,42,7);for(let i=0;i<46;i++)px(hsh(i)*160,122+hsh(i+5)*36,6)}
+  if(h){G.fillStyle='rgba(60,80,150,.3)';[[34,118.5,20,3],[139,119.5,9,1.8],[100,118,8*body(w).ws,1.6]].forEach(q=>{G.beginPath();G.ellipse(q[0],q[1],q[2],q[3],0,0,6.2832);G.fill()})}
+  xtree(34,t);gift(15,121,9,7,'r','y');gift(44,122,11,8,'c','w');gift(26,124,8,5,'g','r');gift(57,121,6,9,'y','r');
+  /* snowman */
+  const sb=(x,y,r)=>{if(h)hsph(x,y,r,['#ffffff','#eaf0ff','#8fa4d8']);else{disc(x,y,r,6);disc(x-1,y-1,r-1,7)}};sb(140,112,7.5);sb(140,102,5.5);sb(140,94,4.2);
+  ln(135,102,128,97,'B');ln(145,102,152,96+Math.sin(t*3)*2,'B');Q(136,97.5,8,1.6,'g');Q(142,98,1.8,6,'g');Q(135,90,10,1.2,'k');Q(137,84.5,6,6,'k');Q(137,88.4,6,1.2,'r');Q(138,93,1,1,'k');Q(141,93,1,1,'k');Q(139.5,94.5,3.4,1,'o');Q(139.6,101,1,1,'k');Q(139.6,104,1,1,'k');
+  /* the human, in a Christmas jumper */
+  const{hs,ws}=body(w),x=100,feet=118,legH=14*hs,bodyH=16*hs,top=feet-legH-bodyH;
+  bar(x-4*ws,feet-legH,3*ws,legH,1,'n');bar(x+1*ws,feet-legH,3*ws,legH,1,'n');bar(x-5*ws,feet-3,4.5*ws,3.2,1,'B');bar(x+.5*ws,feet-3,4.5*ws,3.2,1,'B');
+  bar(x-5*ws,top,10*ws,bodyH,2.5,'r');Q(x-5*ws,top+bodyH*.42,10*ws,1,'w');Q(x-5*ws,top+bodyH*.78,10*ws,1,'w');for(let i=0;i<5;i++)Q(x-4.4*ws+i*2*ws,top+bodyH*.56+(i%2)*1.2,1.2,1.2,i%2?'y':'g');
+  const arm=(x0,y0,x1,y1)=>{if(h){G.lineCap='round';ln(x0,y0,x1,y1,'r',2.8);G.lineCap='butt'}else{ln(x0,y0,x1,y1,'r');ln(x0+1,y0,x1+1,y1,'r')}};
+  arm(x-5*ws,top+2.5,x-6.8*ws,top+2+bodyH*.65);D(x-6.9*ws,top+3+bodyH*.68,1.8,'g');
+  const[hx,hy]=hand(t,w);arm(x+5*ws,top+2.5,hx,hy);D(hx,hy,2.3,'g');Q(hx+1.3,hy-1.5,1.4,1.4,'g');
+  if(h)hsph(x,top-6,6,['#ffe6cc','#f2b98a','#a8704a']);else disc(x,top-6,6,15);
+  Q(x-2.6,top-6.6,1.2,1.4,'k');Q(x+1.6,top-6.6,1.2,1.4,'k');Q(x-2,top-3,4,.9,'R');if(h){G.fillStyle='rgba(255,90,90,.4)';G.fillRect(x-4.4,top-5,1.6,1.2);G.fillRect(x+2.8,top-5,1.6,1.2)}
+  bar(x-5,top-1,10,2.6,1.2,'g');Q(x-4,top+1,2.4,6,'g');Q(x-4,top+5.6,2.4,1,'w');
+  hat(x,top-9,6,9,t,-1);xsnow(t,70)}
+function xcel(t,w){const h=hi();(h?CEL16:cell)(t,w);if(!w.life)return;
+  /* membrane becomes a wreath, nucleus becomes a bauble */
+  const wob=a=>58+3*Math.sin(5*a+t*1.2)+2*Math.sin(3*a-t);
+  for(let i=0;i<230;i++){const a=i/230*6.2832,r=wob(a),b=a+(i%2?.75:-.75),r0=r-4+hsh(i)*5,x=80+Math.cos(a)*r0,y=80+Math.sin(a)*r0,l=4+hsh(i+5)*3.5;ln(x,y,x+Math.cos(b)*l,y+Math.sin(b)*l,i%3?'G':'g',.9)}
+  for(let i=0;i<12;i++){const a=i/12*6.2832+.26,r=wob(a)+1,x=80+Math.cos(a)*r,y=80+Math.sin(a)*r;if(i%2)lite(x,y,(i>>1)+1,t,1.5);else[[0,-1.6],[-1.6,1],[1.6,1]].forEach(q=>{D(x+q[0],y+q[1],1.5,'r');Q(x+q[0]-.7,y+q[1]-.7,.6,.6,'w')})}
+  if(h){add(()=>hglow(88,74,25,[255,90,80],.35));hsph(88,74,18,['#ffc0b8','#d8283c','#4a0a18'])}else{disc(88,74,18,8);ring(88,74,18,2)}
+  for(let i=-16;i<=16;i+=h?.5:1){const m=((i+40)%8)/8,z=Math.abs(m-.5)*6-1.5;if(i*i+z*z<270){Q(88+i,74+z,h?.8:1,1.3,'y');Q(88+i,80+i*i*-.008,h?.6:1,.9,'w');Q(88+i,68+i*i*.008,h?.6:1,.9,'w')}}
+  D(81,65,h?2.2:2,'w');Q(84.5,53.5,7,3.6,'y');h?hring(88,52,2,'#ffd84a',.8):ring(88,52,2,10);
+  bow(80,80+wob(1.5708),10)}
+function xdna(t,w){const h=hi();if(!w.life)return(h?FLT16:floaters)(t,w);
+  if(h){G.fillStyle=vgrad(0,160,['#06182c','#0c2a26']);G.fillRect(0,0,160,160);add(()=>hglow(80,80,70,[40,150,110],.28))}else{bg(0);HAZE.forEach((p,i)=>{if(i%6==0)px(p[0],p[1],1)})}
+  xsnow(t,40,.6);
+  /* candy-cane strands, garland rungs */
+  const cane=(x,y,front)=>{const red=Math.floor((y+x*.35)/5)&1;if(h){hdisc(x,y,front?3:2.3,front?(red?'#e8283c':'#ffffff'):(red?'#70142a':'#7482a8'));if(front)hdisc(x-1,y-.6,.8,red?'#ff9a9a':'#fff')}else R(x-1,y,front?4:3,1,front?(red?8:7):(red?2:13))};
+  const P=[];for(let y=-6;y<166;y+=h?1:1){const ph=y*.07+t*1.2,s=Math.sin(ph);P.push([y,80+28*s,80-28*s,Math.cos(ph)])}
+  P.forEach(p=>cane(p[3]>0?p[2]:p[1],p[0],0));
+  for(let y=-7,i=0;y<168;y+=7,i++){const s=Math.sin(y*.07+t*1.2),x1=80+28*s,x2=80-28*s;ln(x1,y,80,y,i%2?'g':'y',1.6);ln(80,y,x2,y,i%2?'y':'g',1.6);if(Math.abs(s)>.25)lite(80,y,i,t,1.5)}
+  P.forEach(p=>cane(p[3]>0?p[1]:p[2],p[0],1))}
+function xatm(t,w){const h=hi();(h?ATM16:atom)(t,w);if(w.atom!=='ok')return;
+  /* the electron cloud in a snow globe */
+  flake(80,80,38,t*.12,'rgba(220,240,255,.5)',6);
+  for(let i=0;i<46;i++){const x=22+((hsh(i)*116+t*3+Math.sin(t+i)*5)%116),y=18+(hsh(i+40)*112+t*(7+hsh(i+3)*9))%112;if(Math.hypot(x-80,y-78)<59)h?dot(x,y,'#ffffff',i%3?.5:1):px(x,y,7)}
+  for(let y=125;y<139;y+=h?.5:1){const m=Math.sqrt(Math.max(0,3721-(y-78)**2)),k=Math.min(1,.55+(y-125)*.09);Q(80-m*k,y,m*2*k,h?.5:1,y<128?'w':'s')}
+  if(h){hring(80,78,62,'rgba(190,220,255,.55)',1.4);G.strokeStyle='rgba(255,255,255,.75)';G.lineWidth=2;G.beginPath();G.arc(80,78,57,3.5,4.3);G.stroke()}else{ring(80,78,62,6);for(let a=3.5;a<4.3;a+=.02)px(80+Math.cos(a)*57,78+Math.sin(a)*57,7)}
+  bar(36,136,88,8,3,'r');bar(30,143,100,13,3,'R');Q(36,142,88,1.6,'y');for(let i=0;i<9;i++)lite(36+i*11,149.5,i,t,1.3)}
+/* protons: red baubles with a white band. neutrons: green with gold dots */
+function xball(x,y,r,p,w){const red=p&&w.elem!=='n';
+  if(hi()){hsph(x,y,r,red?['#ffc0b8','#e02838','#4a0812']:['#c0ffd0','#2a9a50','#06301c']);G.save();G.beginPath();G.arc(x,y,r,0,6.2832);G.clip();if(red){G.strokeStyle='rgba(255,255,255,.85)';G.lineWidth=r*.17;G.beginPath();G.ellipse(x,y-r*.35,r*1.15,r*.6,0,.3,2.84);G.stroke()}else[[-.5,.15],[-.05,.4],[.45,.2]].forEach(q=>hdisc(x+q[0]*r,y+q[1]*r,r*.12,'#ffd84a'));G.restore()}
+  else{disc(x,y,r,red?8:3);if(red)R(x-r*.8,y+1,r*1.6,1,7);else[-.5,0,.5].forEach(q=>px(x+q*r,y+2,10));disc(x-r/3,y-r/3,Math.max(1,r/5),red?15:11)}
+  Q(x-r*.24,y-r-1.1,r*.5,2,'y');if(hi())hring(x,y-r-2,1.1,'#ffd84a',.6)}
+function xqrk(t,w){(hi()?QRK16:qrk)(t,w);
+  /* red, green and blue: they were fairy lights all along */
+  for(let i=0;i<28;i++){const a=i/28*6.2832+t*.05;lite(80+Math.cos(a)*61,80+Math.sin(a)*61,i,t,1.6)}
+  qpos(t).forEach(p=>{bar(p[0]-4,p[1]-12.5,8,5,1,'G');Q(p[0]-4,p[1]-10.6,8,.8,'g');Q(p[0]-1.5,p[1]-15,3,2.6,'G')})}
+function xdes(t){const h=hi();if(h){G.fillStyle=vgrad(0,160,['#04061a','#0c1430']);G.fillRect(0,0,160,160)}else bg(0);
+  /* a question mark is just a confused candy cane */
+  for(let i=0;i<5;i++){const x=(hsh(i)*160+t*(4+i))%180-14,y=hsh(i+20)*134+Math.sin(t+i)*6;if(h)add(()=>hglow(x+5,y+7,15,[255,90,110],.22));QMARK.forEach((row,j)=>[...row].forEach((ch,k)=>{if(ch==='#')Q(x+k*2,y+j*2,2,2,(k+j)&1?'r':'w')}))}
+  xsnow(t,60,.45);star(80,30,3.5,t)}
+const XBUB=[[255,50,70],[60,220,110],[255,205,80],[235,245,255],[255,110,110]];
+function xplk(t){(hi()?PLK16:plk)(t);for(let i=0;i<9;i++){const q=t/(2.4+hsh(i)*2)+hsh(i+60),n=Math.floor(q),a=Math.sin((q-n)*Math.PI);flake(hsh(i*5+n*3.7)*160,hsh(i*9+n*5.3)*160,(5+hsh(i+n)*7)*a,t*.3+i,rgba([225,240,255],.85*a),a>.4?7:13)}}
+SC.forEach((s,i)=>s.x=[xuni,xgal,xsol,xear,xhum,xcel,xdna,xatm,null,xqrk,xdes,xplk][i]);
+
+/* over the finished frame: a string of lights, plus confetti after a Big Bang */
+const LX=['#ff3048','#30d868','#ffd23c','#48a8ff'];
+function xover(t){for(let x=0;x<320;x+=2){const f=x%80/80;X.fillStyle='#0f4a2a';X.fillRect(x,3+Math.round(20*f*(1-f))*2,2,2)}
+  for(let i=0;i<16;i++){const x=10+i*20,f=x%80/80,y=5+Math.round(20*f*(1-f))*2,on=(i+(t*1.6|0))%4!==0;X.fillStyle='#0f4a2a';X.fillRect(x-2,y,4,3);if(on){X.globalAlpha=.22;X.fillStyle=LX[i&3];X.fillRect(x-7,y,14,14);X.globalAlpha=1}else X.globalAlpha=.45;X.fillStyle=LX[i&3];X.fillRect(x-3,y+3,6,6);X.fillRect(x-1,y+9,2,2);X.globalAlpha=1;if(on){X.fillStyle='#fff';X.fillRect(x-2,y+4,2,2)}}
+  const d=t-XB;if(d>=0&&d<3.4)for(let i=0;i<110;i++){const a=hsh(i)*6.2832,v=60+hsh(i+3)*230,x=160+Math.cos(a)*v*d*(1-d*.12),y=150+Math.sin(a)*v*d*.8+75*d*d-60*d;X.fillStyle=i%5===4?'#ffffff':LX[i&3];X.fillRect(x|0,y|0,4,(Math.sin(d*9+i)>0)?4:2)}}
+
+/* words */
+const XF=['Someone has strung the whole cosmic web with fairy lights: about 93 billion light-years of them. Nobody wants to be the one who untangles it.',
+ 'Our Milky Way, now in peppermint. It has its own Christmas Tree: a star cluster called NGC 2264, roughly 2,500 light-years from here.',
+ 'Dreaming of a white Christmas? On Uranus each winter lasts about 21 years. And yes, that\'s Comet going past.',
+ 'On Christmas Eve 1968, the crew of Apollo 8 became the first people to see Earth rise over the Moon. Keep an eye out for low-flying reindeer.',
+ 'You, in your Christmas jumper. Reindeer noses really do run warm: they\'re packed with about 25% more tiny blood vessels than ours.',
+ 'If you squint, a cell is a wreath: a soft green ring around one big bauble holding all your DNA.',
+ 'A twist of candy cane, 2 nanometres wide. The Norway spruce, a classic Christmas tree, has about six times as much DNA per set as you do.',
+ 'Snowflakes have six sides because of atoms: water molecules lock together in hexagons when they freeze.',
+ 'Six red protons, six green neutrons: carbon. The gold the wise men brought has 79 protons, and much of the universe\'s gold may come from colliding neutron stars.',
+ 'Red, green and blue, wired together with gluons. Quarks come in six flavours. Sadly, none of them is gingerbread.',
+ 'Silent night. From here down to the Planck length, as far as we know, not a creature is stirring.',
+ 'The smallest present in the universe: 1.6 × 10⁻³⁵ m across, and it holds the source code.'];
+const XE={home:'On the NICE list. Santa already has the address.',strange:'On the NICE list. The presents may be a strange shape.',flat:'Naughty list. The presents are very easy to wrap, though.',hyper:'Naughty list. The sleigh can\'t hold an orbit either.',crunch:'Naughty list. All the presents arrive at once. So does everything else.',expanse:'Naughty list. The next chimney is moving away faster than light.',dark:'Naughty list. Not even Rudolph\'s nose lights up.',burnout:'Naughty list. The lights blew before anyone saw the tree.',bh:'Naughty list. Santa went down the wrong chimney.',hydrogen:'Naughty list. You\'d get a lump of coal, but this universe can\'t make carbon.',helium:'Naughty list. The carols are very squeaky.',carbonless:'Naughty list. You\'d get coal, but the carbon keeps falling apart.',neutron:'Naughty list. It\'s soup for Christmas dinner.',floppy:'Naughty list. The gingerbread house won\'t stay up.'};
+
+/* sound: each zoom-out step plays the next note of Jingle Bells (1857, public domain), and the verdict finishes the tune */
+const JN=[659,659,659,659,659,659,659,784,523,587];
+const JT=[[659,1],[659,1],[659,2],[659,1],[659,1],[659,2],[659,1],[784,1],[523,1.5],[587,.5],[659,3]];
+const jing=(d=0)=>[3136,4186,5274].forEach(f=>tone(f,.07,'triangle',.018,0,d));
+function carol(sad){let d=0;const u=sad?.21:.15;JT.forEach(([f,n])=>{const m=sad?({659:622,523:523,784:784,587:587})[f]/2:f;tone(m,u*n*.95,sad?'triangle':'square',sad?.08:.045,0,d);if(!sad)jing(d);d+=u*n});if(!sad)tone(1319,.4,'square',.03,0,d-.3)}
+
+/* falling snow behind the page, settling at the bottom */
+const SN={c:$('snow'),f:[],h:[],last:0,still:matchMedia('(prefers-reduced-motion:reduce)').matches};
+function snowSize(){const c=SN.c;c.width=Math.ceil(innerWidth/3);c.height=Math.ceil(innerHeight/3);SN.h=new Float32Array(c.width).fill(2);SN.f=[...Array(Math.min(220,Math.round(c.width*c.height/900)))].map(()=>({x:Math.random()*c.width,y:Math.random()*c.height,v:.15+Math.random()*.35,p:Math.random()*6.3}));SN.last=0;snowDraw(0)}
+function snowDraw(t){const c=SN.c,x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);
+  SN.f.forEach(f=>{x.fillStyle=f.v>.36?'#FFF1E8':'#6f7ba8';x.fillRect(f.x|0,f.y|0,1,1)});
+  for(let i=0;i<W;i++){const h=Math.round(SN.h[i]);x.fillStyle='#C2D0F0';x.fillRect(i,H-h,1,h);x.fillStyle='#FFF1E8';x.fillRect(i,H-h,1,1)}}
+function snowStep(now){if(!XM||SN.still||now-SN.last<33)return;SN.last=now;const W=SN.c.width,H=SN.c.height;
+  SN.f.forEach(f=>{f.y+=f.v;f.x+=Math.sin(now*.0006+f.p)*.12;f.x=(f.x+W)%W;const i=f.x|0;if(f.y>=H-SN.h[i]){for(let k=-3;k<=3;k++){const j=(i+k+W)%W;if(SN.h[j]<9)SN.h[j]+=.09*(4-Math.abs(k))/4}f.y=-1;f.x=Math.random()*W}});snowDraw(now)}
+let snowW=0;addEventListener('resize',()=>{if(innerWidth!==snowW||innerHeight>SN.c.height*3){snowW=innerWidth;snowSize()}});
+
+/* pixel art for the page itself: Santa hat on the logo, snow along the text box */
+{const HAT=['.....rrrr.......','...rrrrrrrr.....','..rrrrrrrrrr....','.rrrrrrrrrrrr...','.rrR.rrrrrrrr...','.rR..rrrrrrrrr..','www..rrrrrrrrr..','www.rrrrrrrrrr..','www.wwwwwwwwwww.','...wwwwwwwwwwwww','....wwwwwwwwwww.'],col={r:'#FF004D',R:'#7E2553',w:'#FFF1E8'};
+ const c=document.createElement('canvas'),x=c.getContext('2d'),st=document.documentElement.style;c.width=16;c.height=11;HAT.forEach((r,j)=>[...r].forEach((k,i)=>{if(k!=='.'){x.fillStyle=col[k];x.fillRect(i,j,1,1)}}));st.setProperty('--hat',`url(${c.toDataURL()})`);
+ c.width=64;c.height=8;for(let i=0;i<64;i++){const a=i/64*6.2832,u=Math.round(1.5+1.3*Math.sin(a*2)+.7*Math.sin(a*5+1)),d=Math.round(1.6+1.2*Math.sin(a*3+2)+1.1*Math.sin(a*7));x.fillStyle='#FFF1E8';x.fillRect(i,3-Math.min(3,u),1,2+u+Math.max(0,d));x.fillStyle='#A8BCE8';x.fillRect(i,4+Math.max(0,d),1,1)}st.setProperty('--cap',`url(${c.toDataURL()})`)}
+function setXmas(on){XM=on;document.documentElement.classList.toggle('xmas',on);$('tag').textContent=on?'HACK THE HOLIDAYS':'HACK THE UNIVERSE';if(on)snowSize()}
+function xmasToggle(){const on=!XM;try{on?localStorage.removeItem('planck-xmas'):localStorage.setItem('planck-xmas','0')}catch(e){}setXmas(on);if(on)jing()}
 
 /* ---------- physics model ---------- */
 const REG=[
@@ -685,14 +906,14 @@ const sfx={
  zout:()=>tone(140,.5,'triangle',.04,700),
  click:()=>tone(660,.05),
  boom:()=>{tone(90,.9,'sawtooth',.08,30);tone(300,.4,'square',.04,60,.05)},
- good:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.14,'square',.05,0,i*.12)),
- bad:()=>[392,330,262,196].forEach((f,i)=>tone(f,.18,'square',.05,0,i*.14)),
- ok:()=>tone(988,.08),no:()=>tone(160,.15,'sawtooth',.04)
+ good:()=>XM?carol():[523,659,784,1046].forEach((f,i)=>tone(f,.14,'square',.05,0,i*.12)),
+ bad:()=>XM?carol(1):[392,330,262,196].forEach((f,i)=>tone(f,.18,'square',.05,0,i*.14)),
+ ok:n=>XM?(tone(JN[n],.16),jing()):tone(988,.08),no:n=>XM?tone(JN[n]*.236,.22,'sawtooth',.04):tone(160,.15,'sawtooth',.04)
 };
-$('mute').onclick=()=>{muted=!muted;$('mute').classList.toggle('off',muted);if(!muted)sfx.click()};
+$('mute').onclick=()=>{muted=!muted;if(muted&&AC){AC.close();AC=null}$('mute').classList.toggle('off',muted);if(!muted)sfx.click()};
 
 /* ---------- render ---------- */
-function sceneBuf(S,which,t,mk){if(STY===16){G=which?gB:gA;G.setTransform(2,0,0,2,0,0);G.globalAlpha=1;G.globalCompositeOperation='source-over';S.h(t,W);if(mk)mark16(mk[0],mk[1],t);quant(G);return which?hB:hA}C=which?cB:cA;S.d(t,W);if(mk)mark(mk[0],mk[1],t);return which?bB:bA}
+function sceneBuf(S,which,t,mk){if(STY===16){G=which?gB:gA;G.setTransform(2,0,0,2,0,0);G.globalAlpha=1;G.globalCompositeOperation='source-over';(XM&&S.x||S.h)(t,W);if(mk)mark16(mk[0],mk[1],t);quant(G);return which?hB:hA}C=which?cB:cA;(XM&&S.x||S.d)(t,W);if(mk)mark(mk[0],mk[1],t);return which?bB:bA}
 function render(p,t){
   let i=Math.floor(p),f=p-i;if(i>=11){i=10;f=1}
   const A=SC[i],B=SC[i+1];
@@ -701,38 +922,39 @@ function render(p,t){
   if(f<.999){const c0=sceneBuf(A,0,t,[fx,fy]);X.globalAlpha=1;X.drawImage(c0,qx-fx*2*sa,qy-fy*2*sa,320*sa,320*sa)}
   if(f>.001){const c1=sceneBuf(B,1,t,(i+1<11&&f>.999)?B.fo(t,W):null);const s=320*sb;X.globalAlpha=Math.min(1,Math.max(0,(f-.04)/.5));X.drawImage(c1,qx-s/2,qy-s/2,s,s);
     if(f<.9){X.globalAlpha=1-f;X.strokeStyle=PAL[10];X.lineWidth=2;X.strokeRect(qx-s/2,qy-s/2,s,s)}X.globalAlpha=1}
+  if(XM)xover(t);
   const e=Math.round(A.e+(B.e-A.e)*f),nm=(f<.5?A:B).n;
   if(e!==render.e){render.e=e;$('snum').innerHTML='10<sup>'+e+'</sup> m'}
   if(nm!==render.n){render.n=nm;$('sname').textContent=nm}
 }
 let dragging=false;
-function loop(now){const t=(now-T0)/1000;render(P,t);if(!dragging)$('zoom').value=Math.round(P*100);if(mode==='explore')exploreInfo();requestAnimationFrame(loop)}
+function loop(now){const t=(now-T0)/1000;render(P,t);snowStep(now);if(!dragging)$('zoom').value=Math.round(P*100);if(mode==='explore')exploreInfo();requestAnimationFrame(loop)}
 
 /* ---------- ui ---------- */
 function say(title,html,btns){$('bt').textContent=title;$('bx').innerHTML=html;const b=$('btns');b.innerHTML='';(btns||[]).forEach(o=>{const e=document.createElement('button');e.textContent=o.l;if(o.c)e.className=o.c;e.onclick=()=>{sfx.click();o.fn()};b.appendChild(e)})}
 function ask(title,html,btns){return new Promise(res=>say(title,html,btns.map((b,i)=>({...b,fn:()=>res(i)}))))}
 function tween(to,ms,id){return new Promise(res=>{const from=P,st=performance.now();(function s(n){if(id!==run)return res(false);let k=Math.min(1,(n-st)/ms);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;P=from+(to-from)*k;if(k<1)requestAnimationFrame(s);else res(true)})(st)})}
 const wait=(ms,id)=>new Promise(r=>setTimeout(()=>r(id===run),ms));
-const tag=s=>`<span class="tag ${s}">${s==='ok'?'[OK]':s==='bad'?'[X]':'[~]'}</span>`;
+const tag=s=>`<span class="tag ${s}">${s==='ok'?(XM?'[NICE]':'[OK]'):s==='bad'?(XM?'[NAUGHTY]':'[X]'):'[~]'}</span>`;
 function sci(e){return '10<sup>'+e+'</sup> m'}
 function zoomUI(on){$('zbar').classList.toggle('off',!on)}
 
 function title(){
   run++;mode='title';W=evalU(OURS);P=0;$('title').hidden=false;$('editor').hidden=true;zoomUI(false);
-  say('WELCOME, HACKER','Dive from the edge of the universe down to the Planck length, the smallest size physics can talk about. There, the laws of nature are stored as bits. Flip them, set off a Big Bang, and zoom back out to see what you made.<small>A toy model: the physics is simplified, and some of these what-ifs are still argued over by real cosmologists.</small><small>Tap 16-BIT / 8-BIT at the top to switch graphics any time.</small>',
-    [{l:'START ▼',fn:dive},{l:'ENDINGS '+found.length+'/14',c:'alt',fn:()=>gallery(title)}]);
+  say(XM?'HO HO HELLO, HACKER':'WELCOME, HACKER',(XM?'The elves have decorated all 61 powers of ten. ':'')+'Dive from the edge of the universe down to the Planck length, the smallest size physics can talk about. There, the laws of nature are stored as bits. Flip them, set off a Big Bang, and zoom back out to see what you made.<small>A toy model: the physics is simplified, and some of these what-ifs are still argued over by real cosmologists.</small><small>Tap 16-BIT / 8-BIT at the top to switch graphics any time.</small>',
+    [{l:'START ▼',fn:dive},{l:'ENDINGS '+found.length+'/14',c:'alt',fn:()=>gallery(title)},...(XSEASON?[{l:'XMAS: '+(XM?'ON':'OFF'),c:'alt',fn:()=>{xmasToggle();title()}}]:[])]);
 }
 async function dive(){
   const id=++run;mode='dive';W=evalU(OURS);$('title').hidden=true;$('editor').hidden=true;zoomUI(false);P=0;
   for(let k=0;k<11;k++){
-    const s=SC[k];say(s.n+' · 10^'+s.e+' m',s.f,[{l:'SKIP ▼▼',c:'alt',fn:()=>{run++;editMode()}}]);
+    const s=SC[k];say(s.n+' · 10^'+s.e+' m',XM?XF[k]:s.f,[{l:'SKIP ▼▼',c:'alt',fn:()=>{run++;editMode()}}]);
     if(!await wait(k?2600:2000,id))return;sfx.zin();if(!await tween(k+1,1300,id))return;
   }
   editMode(true);
 }
 function editMode(first){
   run++;mode='edit';P=11;$('title').hidden=true;$('editor').hidden=false;zoomUI(false);paint();
-  say('PLANCK LENGTH · SOURCE CODE',(first?SC[11].f+'<br><br>':'')+'Each row is one setting of the universe, written in 3 bits. Tap a bit to flip it, or tap a name for a hint. Then light the fuse.',
+  say('PLANCK LENGTH · SOURCE CODE',(first?(XM?XF:SC.map(s=>s.f))[11]+'<br><br>':'')+'Each row is one setting of the universe, written in 3 bits. Tap a bit to flip it, or tap a name for a hint. Then light the fuse.',
     [{l:'OURS',c:'alt',fn:()=>{V={...OURS};paint();hint(-1)}},{l:'RANDOM',c:'alt',fn:()=>{REG.forEach(r=>V[r.k]=Math.random()*8|0);paint();hint(-1)}},{l:'BIG BANG ▲',c:'go',fn:bang}]);
 }
 function hint(i){if(i<0){$('bt').textContent='PLANCK LENGTH · SOURCE CODE';$('bx').innerHTML='Universe loaded: '+REG.map(r=>r.k+'='+V[r.k].toString(2).padStart(3,'0')).join(' ')+'.';return}
@@ -747,31 +969,31 @@ function paint(){REG.forEach((r,i)=>{const v=V[r.k];document.querySelectorAll(`.
 
 async function bang(){
   const id=++run;mode='report';W=evalU(V);$('editor').hidden=true;zoomUI(false);
-  $('stage').classList.remove('flash');void $('stage').offsetWidth;$('stage').classList.add('flash');sfx.boom();
+  $('stage').classList.remove('flash');void $('stage').offsetWidth;$('stage').classList.add('flash');sfx.boom();if(XM)XB=(performance.now()-T0)/1000;
   say('BIG BANG!','Universe compiled. Zooming out to see what happens…',[]);
   if(!await wait(700,id))return;sfx.zout();if(!await tween(10,1100,id))return;if(!await tween(9,1100,id))return;
   for(let k=9;k>=0;k--){
     if(k<9){sfx.zout();if(!await tween(k,1300,id))return}
-    const[s,txt]=rep(k,W);s==='bad'?sfx.no():sfx.ok();
-    await ask(SC[k].n+' · 10^'+SC[k].e+' m',tag(s)+txt,[{l:k?'ZOOM OUT ▲':'VERDICT ★',c:k?'':'go'}]);if(id!==run)return;
+    const[s,txt]=rep(k,W);sfx[s==='bad'?'no':'ok'](9-k);
+    await ask(SC[k].n+' · 10^'+SC[k].e+' m',tag(s)+txt+(XM&&k===4?(W.life?' Merry Christmas!':' Not even Santa.'):''),[{l:k?'ZOOM OUT ▲':XM?'NAUGHTY OR NICE? ★':'VERDICT ★',c:k?'':'go'}]);if(id!==run)return;
   }
   ending();
 }
 function ending(){
-  const e=END[W.end],isNew=addFound(W.end);e.g?sfx.good():sfx.bad();
+  const e=END[W.end],isNew=addFound(W.end);e.g?sfx.good():sfx.bad();if(XM&&e.g)XB=(performance.now()-T0)/1000;
   const others=W.fails.slice(1).map(k=>END[k].n);
-  say((e.g?'★ ':'✗ ')+e.n,e.d+(others.length?'<small>Also broken: '+others.join(', ')+'.</small>':'')+'<small>'+(isNew?'NEW ENDING! ':'')+'Universes found: '+found.length+'/14</small>',
+  say((e.g?'★ ':'✗ ')+e.n,e.d+(others.length?'<small>Also broken: '+others.join(', ')+'.</small>':'')+(XM?'<small>❄\uFE0E '+XE[W.end]+'</small>':'')+'<small>'+(isNew?'NEW ENDING! ':'')+'Universes found: '+found.length+'/14</small>',
     [{l:'HACK AGAIN',c:'go',fn:()=>backToPlanck()},{l:'EXPLORE',c:'alt',fn:explore},{l:'ENDINGS',c:'alt',fn:()=>gallery(ending)}]);
 }
 function gallery(back){
-  say('UNIVERSES FOUND '+found.length+'/14','<div class=grid>'+Object.keys(END).map(k=>{const g=found.includes(k);return`<div class="${g?'got':''} ${END[k].g?'good':''}">${g?END[k].n:'???'}</div>`}).join('')+'</div><small>Gold = life is possible. Can you find every way to break physics?</small>',[{l:'BACK',c:'alt',fn:back}]);
+  say((XM?'ADVENT CALENDAR ':'UNIVERSES FOUND ')+found.length+'/14','<div class=grid>'+Object.keys(END).map((k,i)=>{const g=found.includes(k);return`<div class="${g?'got':''} ${END[k].g?'good':''}">${g?END[k].n:XM?'DOOR '+(i+1):'???'}</div>`}).join('')+'</div><small>Gold = life is possible. Can you find every way to break physics?</small>',[{l:'BACK',c:'alt',fn:back}]);
 }
 async function backToPlanck(){const id=++run;mode='move';zoomUI(false);say('ZOOMING IN…','Back to the source code.',[]);sfx.zin();await tween(11,Math.max(600,(11-P)*350),id);if(id===run)editMode()}
 let lastK=-1;
 function explore(){run++;mode='explore';zoomUI(true);lastK=-1;exploreInfo()}
 function exploreInfo(){const k=Math.round(P);if(k===lastK)return;lastK=k;const s=SC[k];let line='';
   if(k<=9){const[st,txt]=rep(k,W);line='<br><br>'+tag(st)+'<b>Your universe:</b> '+txt}
-  say(s.n+' · 10^'+s.e+' m',s.f+line,[{l:'◀ SOURCE CODE',c:'go',fn:backToPlanck},{l:'ENDINGS',c:'alt',fn:()=>{mode='gal';gallery(explore)}}])}
+  say(s.n+' · 10^'+s.e+' m',s.f+line+(XM?'<small>❄\uFE0E '+XF[k]+'</small>':''),[{l:'◀ SOURCE CODE',c:'go',fn:backToPlanck},{l:'ENDINGS',c:'alt',fn:()=>{mode='gal';gallery(explore)}}])}
 
 /* zoom controls (explore only) */
 const clamp=v=>Math.max(0,Math.min(11,v));
@@ -789,7 +1011,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!(document.activeElement&&document.activeElement.tagName==='BUTTON')){const b=$('btns').querySelector('.go')||$('btns').querySelector('button');if(b){e.preventDefault();b.click()}return}
   if(mode!=='explore')return;if(e.key==='ArrowUp'||e.key==='+')$('zin').click();if(e.key==='ArrowDown'||e.key==='-')$('zout').click()});
 
-buildEditor();title();requestAnimationFrame(loop);setTimeout(initTex,300);
+buildEditor();setXmas(XM);title();requestAnimationFrame(loop);setTimeout(initTex,300);
 }
 </script>
 </body>
